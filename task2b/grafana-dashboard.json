@@ -1,28 +1,41 @@
 {
-  "title": "Cats vs Dogs - Kubernetes Monitoring",
+  "title": "Cats vs Dogs - Monitoring Dashboard",
+  "uid": "cats-vs-dogs-mon",
   "schemaVersion": 38,
   "version": 1,
+  "refresh": "5s",
   "panels": [
     {
       "id": 1,
-      "title": "Pod Availability (up)",
+      "title": "Cats vs Dogs Availability (1 = Up, 0 = Down)",
       "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
-      "targets": [{ "expr": "up{job=\"cats-vs-dogs-app\"}", "refId": "A" }]
+      "targets": [{ "expr": "probe_success{job=\"cats-vs-dogs-app\"}", "refId": "A" }]
     },
     {
       "id": 2,
-      "title": "CPU Usage (cores)",
+      "title": "HTTP Probe Duration (seconds)",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
-      "targets": [{ "expr": "sum(rate(container_cpu_usage_seconds_total{pod=~\"cats-vs-dogs.*\"}[2m]))", "refId": "A" }]
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 16, "x": 8, "y": 0 },
+      "targets": [{ "expr": "probe_duration_seconds{job=\"cats-vs-dogs-app\"}", "refId": "A" }]
     },
     {
       "id": 3,
-      "title": "Memory Consumption (bytes)",
+      "title": "Host CPU Usage (%)",
       "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [{ "expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "title": "Host Memory Usage (%)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
-      "targets": [{ "expr": "sum(container_memory_working_set_bytes{pod=~\"cats-vs-dogs.*\"})", "refId": "A" }]
+      "targets": [{ "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100", "refId": "A" }]
     }
   ]
 }

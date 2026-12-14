@@ -2,28 +2,28 @@ groups:
   - name: cats-vs-dogs-alerts
     rules:
       - alert: CatsVsDogsUnavailable
-        expr: up{job="cats-vs-dogs-app"} == 0
-        for: 30s
+        expr: probe_success{job="cats-vs-dogs-app"} == 0
+        for: 10s
         labels:
           severity: critical
         annotations:
           summary: "Cats vs Dogs application is unavailable"
-          description: "The cats-vs-dogs-app target has been down for more than 30 seconds."
+          description: "HTTP probe to Cats vs Dogs Kubernetes service failed for more than 10 seconds."
 
-      - alert: HighPodCPUUsage
-        expr: sum(rate(container_cpu_usage_seconds_total{pod=~"cats-vs-dogs.*"}[2m])) > 0.20
-        for: 1m
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 80
+        for: 30s
         labels:
           severity: warning
         annotations:
-          summary: "High CPU usage on Cats vs Dogs pod"
-          description: "CPU usage exceeded 0.20 cores for more than 1 minute."
+          summary: "High CPU usage detected"
+          description: "CPU usage exceeded 80% for more than 30 seconds."
 
-      - alert: HighPodMemoryUsage
-        expr: sum(container_memory_working_set_bytes{pod=~"cats-vs-dogs.*"}) > 200000000
-        for: 1m
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 30s
         labels:
           severity: warning
         annotations:
-          summary: "High memory usage on Cats vs Dogs pod"
-          description: "Memory usage exceeded 200MB for more than 1 minute."
+          summary: "High memory usage detected"
+          description: "Memory usage exceeded 85% for more than 30 seconds."
