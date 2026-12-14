@@ -1,0 +1,13 @@
+{
+  "name": "ete-nodejs-mongo-app",
+  "version": "1.0.0",
+  "description": "Simple Node.js web application with MongoDB for ETE Task 3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node -c server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

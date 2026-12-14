@@ -1,0 +1,29 @@
+groups:
+  - name: cats-vs-dogs-alerts
+    rules:
+      - alert: CatsVsDogsUnavailable
+        expr: up{job="cats-vs-dogs-app"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cats vs Dogs application is unavailable"
+          description: "The cats-vs-dogs-app target has been down for more than 30 seconds."
+
+      - alert: HighPodCPUUsage
+        expr: sum(rate(container_cpu_usage_seconds_total{pod=~"cats-vs-dogs.*"}[2m])) > 0.20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on Cats vs Dogs pod"
+          description: "CPU usage exceeded 0.20 cores for more than 1 minute."
+
+      - alert: HighPodMemoryUsage
+        expr: sum(container_memory_working_set_bytes{pod=~"cats-vs-dogs.*"}) > 200000000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on Cats vs Dogs pod"
+          description: "Memory usage exceeded 200MB for more than 1 minute."

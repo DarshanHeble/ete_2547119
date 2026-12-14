@@ -1,0 +1,53 @@
+name: Cats vs Dogs CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-test-publish-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} -t ${{ env.IMAGE_NAME }}:latest .
+
+      - name: Test application container
+        run: |
+          docker run -d --name test-app -p 8080:80 ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          sleep 3
+          curl -f http://localhost:8080
+          docker rm -f test-app
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        run: |
+          docker push ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          docker push ${{ env.IMAGE_NAME }}:latest
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Deploy to Kubernetes
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG_B64 }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+          kubectl set image deployment/cats-vs-dogs cats-vs-dogs=${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          kubectl rollout status deployment/cats-vs-dogs --timeout=120s
+          kubectl get pods -l app=cats-vs-dogs
